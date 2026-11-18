@@ -1,0 +1,53 @@
+# --- LaTeX auxiliary files ---
+*.aux
+*.lof
+*.lot
+*.toc
+*.out
+*.log
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.synctex(busy)
+*.synctex.gz(busy)
+*.pdfsync
+
+# Bibliography (BibTeX / biber)
+*.bbl
+*.bcf
+*.blg
+*.run.xml
+
+# Index, glossaries, nomenclature
+*.idx
+*.ilg
+*.ind
+*.acn
+*.acr
+*.alg
+*.glg
+*.glo
+*.gls
+*.ist
+*.nlo
+*.nls
+
+# Beamer, algorithms, misc packages
+*.nav
+*.snm
+*.vrb
+*.loa
+*.xdv
+*.dvi
+*.ps
+
+# Build output (figure PDFs remain tracked)
+/root.pdf
+
+# --- Editor / OS ---
+.vscode/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+desktop.ini

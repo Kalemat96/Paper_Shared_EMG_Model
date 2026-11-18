@@ -1,0 +1,38 @@
+
+                                                normal                                       social                                                           SFM                            
+                                       ________________________    ___________________________________________________________    ___________________________________________________________
+
+                                                                                                               social                                                          SFM           
+                                                                                                      ________________________                                       ________________________
+                                                                                                                                                                                             
+    experiment_tag                     {'1'                   }    experiment_tag                     {'1'                   }    experiment_tag                     {'1'                   }
+    time_to_reach_goal                 {'31.52'               }    time_to_reach_goal                 {'31.8'                }    time_to_reach_goal                 {'30.26'               }
+    path_length                        {'8.807311330334432'   }    path_length                        {'9.791284325548022'   }    path_length                        {'9.019658399630716'   }
+    cumulative_heading_changes         {'0.9995131480754935'  }    cumulative_heading_changes         {'3.153518354971311'   }    cumulative_heading_changes         {'1.6118846617282543'  }
+    avg_distance_to_closest_person     {'5.066771382200035'   }    avg_distance_to_closest_person     {'5.254358354926464'   }    avg_distance_to_closest_person     {'5.207127457941187'   }
+    minimum_distance_to_people         {'0.21703219357657355' }    minimum_distance_to_people         {'0.8436933096725177'  }    minimum_distance_to_people         {'0.3512623696576975'  }
+    maximum_distance_to_people         {'12.670562654268192'  }    maximum_distance_to_people         {'12.753630351227246'  }    maximum_distance_to_people         {'12.72499930305635'   }
+    intimate_space_intrusions          {'5.555555555555555'   }    intimate_space_intrusions          {'0.0'                 }    intimate_space_intrusions          {'2.857142857142857'   }
+    personal_space_intrusions          {'11.11111111111111'   }    personal_space_intrusions          {'11.11111111111111'   }    personal_space_intrusions          {'14.285714285714285'  }
+    social_space_intrusions            {'19.444444444444446'  }    social_space_intrusions            {'22.22222222222222'   }    social_space_intrusions            {'20.0'                }
+    group_intimate_space_intrusions    {'0.0'                 }    group_intimate_space_intrusions    {'0.0'                 }    group_intimate_space_intrusions    {'0.0'                 }
+    group_personal_space_intrusions    {'0.0'                 }    group_personal_space_intrusions    {'0.0'                 }    group_personal_space_intrusions    {'0.0'                 }
+    group_social_space_intrusions      {'0.0'                 }    group_social_space_intrusions      {'0.0'                 }    group_social_space_intrusions      {'0.0'                 }
+    completed                          {'False'               }    completed                          {'False'               }    completed                          {'False'               }
+    minimum_distance_to_target         {'10000'               }    minimum_distance_to_target         {'10000'               }    minimum_distance_to_target         {'10000'               }
+    final_distance_to_target           {'10000'               }    final_distance_to_target           {'10000'               }    final_distance_to_target           {'10000'               }
+    robot_on_person_collision          {'0'                   }    robot_on_person_collision          {'0'                   }    robot_on_person_collision          {'0'                   }
+    person_on_robot_collision          {'0'                   }    person_on_robot_collision          {'0'                   }    person_on_robot_collision          {'0'                   }
+    time_not_moving                    {'10.506666666666666'  }    time_not_moving                    {'7.066666666666666'   }    time_not_moving                    {'7.781142857142858'   }
+    avg_robot_linear_speed             {'0.24245653418499083' }    avg_robot_linear_speed             {'0.2755572546302574'  }    avg_robot_linear_speed             {'0.25994810293611537' }
+    avg_robot_angular_speed            {'0.03355598040464732' }    avg_robot_angular_speed            {'0.06855585663328788' }    avg_robot_angular_speed            {'0.052178252681707296'}
+    avg_acceleration                   {'0.028321393357080046'}    avg_acceleration                   {'0.039974789717773636'}    avg_acceleration                   {'0.044823089640873774'}
+    avg_overacceleration               {'0.028321495511800705'}    avg_overacceleration               {'0.03997855831051295' }    avg_overacceleration               {'0.04485392022752252' }
+    avg_pedestrian_velocity            {'0.38486407200495404' }    avg_pedestrian_velocity            {'0.39120706874463296' }    avg_pedestrian_velocity            {'0.38680219990866527' }
+    avg_closest_pedestrian_velocity    {'0.38486407200495404' }    avg_closest_pedestrian_velocity    {'0.39120706874463296' }    avg_closest_pedestrian_velocity    {'0.38680219990866527' }
+    social_force_on_agents             {'0.012663747455627492'}    social_force_on_agents             {'0.37621813022354555' }    social_force_on_agents             {'0.4659200693246046'  }
+    social_force_on_robot              {'0.012663747455627473'}    social_force_on_robot              {'0.37621813022354555' }    social_force_on_robot              {'0.4659200693246045'  }
+    social_work                        {'0.025327495106516253'}    social_work                        {'0.7524362639299861'  }    social_work                        {'0.9318401197156121'  }
+    obstacle_force_on_robot            {'0.0'                 }    obstacle_force_on_robot            {'0.0'                 }    obstacle_force_on_robot            {'0.0'                 }
+    obstacle_force_on_agents           {'4.778457752850159'   }    obstacle_force_on_agents           {'0.3796450610066111'  }    obstacle_force_on_agents           {'2.6266565445929198'  }
+    Var31                              {0×0 char              }    Var31                              {0×0 char              }    Var31                              {0×0 char              }
