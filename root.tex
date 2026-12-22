@@ -96,6 +96,9 @@ In this paper, we propose a social navigation layer based on the social force mo
 % The first paragraph places the work in the broadest possible context, serving to convince the readers that you are working in an interesting and important area.
 \lipsum[1]
 
+
+To the best of our knowledge, LiMGNet is the first approach that fuses lower-limb surface EMG with 2D LiDAR features in a single learned model at the level of user intention estimation for wheelchair navigation
+
 % The second paragraph describes the specific topic addressed in your paper; it should convince the reader that you have identified an important, open question in the broader subject area.
 \lipsum[1] 
 
@@ -104,10 +107,8 @@ In this paper, ....
 \lipsum[1] 
 \begin{figure}
     \begin{center}
-        \includegraphics[width=0.48\textwidth]{figures/title_page_03.jpg}\\
-        \vspace{0.1cm}
-        \includegraphics[width=0.48\textwidth]{figures/title_plot_05.pdf}
-        \caption{Example of a graphical abstract. A graphical abstract is a concise, visual summary of the main findings or message of a scientific paper and should be placed here. It is designed to quickly convey the core content and attract readers’ attention, especially in digital formats. For more information about designing effective graphical abstracts, see \href{https://www.science.org/doi/10.1126/scirobotics.abn1724 }{this guide}.}
+        \includegraphics[width=0.48\textwidth]{figures/titelbild_tikz.pdf} % source: figures/titelbild_tikz.tex
+        \caption{Fusing EMG and LiDAR data for intention estimation on an intelligent wheelchair. Lower-leg surface electromyography (sEMG, blue) and 2D LiDAR data (green) are fused in a single network, so that the environment corrects the driving intention before the driving command (orange) is issued.}
         \label{abb:IntRoll}
     \end{center}
 \end{figure}
@@ -129,6 +130,8 @@ The main contributions of this paper are:
 \section{SOCIAL FORCE-BASED DRL}
 
 \lipsum[1]
+
+To the best of our knowledge, LiMGNet is the first approach that fuses lower-limb surface EMG with 2D LiDAR features in a single learned model at the level of user intention estimation for wheelchair navigation. Prior systems coupled EMG and range sensing only through separate modules, such as rule-based semi-automatic modes [Tamura 2012; Inami 2014], potential-field blending [Hagmann 2019] or a downstream local planner [Kalenberg 2026]. Intention-level fusion of a biosignal with laser data has so far relied on hand-crafted probabilistic rules, either with EEG on a wheelchair [Vanacker 2007] or with EMG and single-beam laser ranging in lower-limb prostheses [Liu 2016].
 
 \subsection{Subsection 1}
 \label{subsec:Proxemics}

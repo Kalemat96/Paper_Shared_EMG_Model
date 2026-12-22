@@ -1,0 +1,151 @@
+% Graphical abstract: EMG + LiDAR fusion for shared wheelchair navigation.
+% TikZ re-creation of the title figure of S. Klamt's bachelor thesis (2026).
+% Compile standalone (pdflatex titelbild_tikz.tex) -> titelbild_tikz.pdf
+% Coordinates are given in "pixels" of a 945 x 531 grid (16 cm x 9 cm),
+% origin top left, y pointing down.
+\documentclass[tikz,border=0pt]{standalone}
+\usetikzlibrary{arrows.meta}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}  % Times, as in the ieeeconf text
+
+\definecolor{fapsgruen}{RGB}{151,193,57}
+\definecolor{emgblau}{RGB}{42,94,142}
+\definecolor{dunkelgrau}{RGB}{89,89,89}
+\definecolor{wandgrau}{RGB}{217,217,217}
+\definecolor{strahl}{RGB}{190,215,130}
+\definecolor{intention}{RGB}{230,130,30}  % output / driving intention
+
+% \rayend{angle}{lx}{ly}{xl}{xr}{ytop}{xbox}{ybox}
+% Ray from the LiDAR at (lx,ly) in a corridor with free space xl..xr, range
+% limit y = ytop and an obstacle reaching from the left wall to x = xbox with
+% its lower edge at y = ybox. Sets \t (ray length) and \hit (1 = wall/obstacle hit).
+\newcommand{\rayend}[8]{%
+  \pgfmathsetmacro{\c}{cos(#1)}\pgfmathsetmacro{\s}{sin(#1)}%
+  \pgfmathsetmacro{\tt}{(#3-#6)/\s}%
+  \pgfmathsetmacro{\tw}{\c>0 ? (#5-#2)/\c : (#2-#4)/(-\c)}%
+  \pgfmathsetmacro{\tb}{(#3-#8)/\s}%
+  \pgfmathsetmacro{\xb}{#2+\tb*\c}%
+  \pgfmathsetmacro{\tb}{(\xb<=#7) ? \tb : 9999}%
+  \pgfmathsetmacro{\tr}{\c<0 ? (#2-#7)/(-\c) : 9999}%
+  \pgfmathsetmacro{\yr}{#3-\tr*\s}%
+  \pgfmathsetmacro{\tr}{(\c<0 && \yr<=#8) ? \tr : 9999}%
+  \pgfmathsetmacro{\t}{min(\tt,\tw,\tb,\tr)}%
+  \pgfmathsetmacro{\hit}{\t<\tt ? 1 : 0}%
+}
+
+\begin{document}
+\begin{tikzpicture}[x=0.016931cm, y=-0.016931cm,
+    neuron/.style={circle, minimum size=17.7*0.016931cm, inner sep=0pt},
+    pfeil/.style={fapsgruen, line width=1.8pt, -{Stealth[length=7pt, width=7pt]}}]
+
+  % invisible bounding box (16 cm x 9.4 cm)
+  \path[use as bounding box] (0,0) rectangle (945,553);
+
+  % ---------------------------------------------------------------- leg
+  % leg drawn in its original coordinates, scaled down; EMG band ends up at y=124
+  \begin{scope}[shift={(48,16.2)}, scale=0.55]
+    \draw[dunkelgrau, line width=1.2pt, line join=round]
+      (50,70) .. controls (40,150) and (35,200) .. (44,270)
+              .. controls (52,325) and (56,375) .. (53,420)
+              .. controls (51,438) and (56,442) .. (66,442)
+              -- (147,442)
+              .. controls (158,441) and (156,428) .. (146,423)
+              .. controls (122,413) and (101,402) .. (97,380)
+              .. controls (91,330) and (94,280) .. (100,230)
+              .. controls (107,160) and (103,100) .. (102,70);
+    % EMG band with electrodes
+    \fill[emgblau, rounded corners=2pt] (32,183) rectangle (108,209);
+    \foreach \x in {48,63,78,93} \fill[white] (\x,196) circle (3.2);
+  \end{scope}
+
+  % ---------------------------------------------------------------- EMG signals
+  \pgfmathsetseed{7}
+  \foreach \yc/\pk in {99/218, 124/224, 149/232} {
+    \draw[emgblau, line width=0.6pt]
+      plot[domain=152:290, samples=140, smooth]
+        (\x, {\yc + (1.2 + 11*exp(-((\x-\pk)/14)^2))*rand});
+  }
+  \node[emgblau, font=\Large] at (221,200) {sEMG};
+  % EMG -> blue input neurons
+  \draw[emgblau, line width=1.4pt, -{Stealth[length=6pt, width=6pt]}]
+    (296,124) -- (343,124);
+
+  % ---------------------------------------------------------------- laser scan
+  % scaled-down scan of the corridor on the right (factor ~0.7), LiDAR at (210,451):
+  % walls at x = 130/290 (right wall aligned with the end of the sEMG traces), range limit y = 284, obstacle in the upper left corner
+  \foreach \a in {12,19,...,173} {
+    \rayend{\a}{210}{451}{130}{290}{284}{182}{342}
+    \draw[strahl, line width=0.35pt] (210,451) -- ++(-\a:\t);
+    \ifdim\hit pt=1pt \fill[fapsgruen!70!black] (210,451) ++(-\a:\t) circle (2.6); \fi
+  }
+  \fill[dunkelgrau] (210,451) circle (5);
+  \node[fapsgruen!70!black, font=\Large] [anchor=base] at (210,488) {2D-LiDAR};
+  % laser scan -> green input neurons
+  \draw[fapsgruen, line width=1.4pt, -{Stealth[length=6pt, width=6pt]}]
+    (296,354) -- (343,354);
+
+  % ---------------------------------------------------------------- neural net
+  % Schematic of the LiMGNet fusion head (BA, Sec. 4.2.3): input = 9 EMG class
+  % probabilities + 16 LiDAR features (3 blue + 4 green), one hidden layer, 9 direction
+  % classes as output. Symmetric about y = 239, spacing 57.5; the EMG arrow
+  % (y = 124) hits the middle blue neuron, the scan arrow (y = 354) the third green one.
+  % Output: the chosen class is turned into a driving command (v, omega),
+  % drawn as a last layer with two neurons.
+  \def\sp{57.5}
+  \foreach \i in {1,...,7} \coordinate (i\i) at (355, {239 + (\i-4)*\sp});
+  \foreach \h in {1,...,5} \coordinate (h\h) at (431, {239 + (\h-3)*\sp});
+  \foreach \o in {1,...,5} \coordinate (o\o) at (508, {239 + (\o-3)*\sp});
+  \foreach \u in {1,2}     \coordinate (u\u) at (585, {239 + (\u-1.5)*\sp});
+  \foreach \i in {1,...,7} \foreach \h in {1,...,5}
+    \draw[black!25, line width=0.3pt] (i\i) -- (h\h);
+  \foreach \h in {1,...,5} \foreach \o in {1,...,5}
+    \draw[black!25, line width=0.3pt] (h\h) -- (o\o);
+  \foreach \o in {1,...,5} \foreach \u in {1,2}
+    \draw[black!25, line width=0.3pt] (o\o) -- (u\u);
+  \foreach \i in {1,2,3}   \fill[emgblau]   (i\i) circle (9);
+  \foreach \i in {4,...,7} \fill[fapsgruen] (i\i) circle (9);
+  \foreach \h in {1,...,5} \fill[dunkelgrau] (h\h) circle (9);
+  \foreach \o in {1,...,5} \fill[dunkelgrau] (o\o) circle (9);
+  \foreach \u in {1,2}     \fill[intention] (u\u) circle (9);
+
+  % ---------------------------------------------------------------- environment
+  % straight corridor (inner free space x = 663..890), LiDAR at (776,352)
+  \def\lx{776} \def\ly{352}
+  \fill[wandgrau] (650,35) rectangle (663,495);              % left wall
+  \fill[wandgrau] (890,35) rectangle (903,495);              % right wall
+
+  % LiDAR rays: end at walls / obstacle (with a hit point) or at the range limit y = 150
+  \foreach \a [count=\k] in {8,15,...,176} {
+    \rayend{\a}{\lx}{\ly}{663}{890}{150}{737}{198}
+    \pgfmathsetmacro{\col}{mod(\k,2)==0 ? 1 : 0}
+    \ifdim\col pt=1pt
+      \draw[fapsgruen!80, line width=0.35pt] (\lx,\ly) -- ++(-\a:\t);
+    \else
+      \draw[strahl, line width=0.35pt] (\lx,\ly) -- ++(-\a:\t);
+    \fi
+    \ifdim\hit pt=1pt \fill[fapsgruen!70!black] (\lx,\ly) ++(-\a:\t) circle (2.2); \fi
+  }
+  % obstacle reaching from the left wall into the corridor
+  \fill[wandgrau] (663,148) [rounded corners=3pt] -- (737,148) -- (737,198) [sharp corners] -- (663,198) -- cycle;
+
+  % ---------------------------------------------------------------- wheelchair
+  \begin{scope}[shift={(86,0)}]
+    \fill[dunkelgrau] (640,378) rectangle (652,450);           % wheels
+    \fill[dunkelgrau] (730,378) rectangle (742,450);
+    \draw[dunkelgrau, line width=1.2pt, fill=white, rounded corners=4pt]
+      (656,370) rectangle (726,447);                           % seat
+    \fill[dunkelgrau, rounded corners=1.5pt] (656,444) rectangle (726,456); % back rest
+    \fill[dunkelgrau] (666,355) rectangle (676,366);           % footrests
+    \fill[dunkelgrau] (704,355) rectangle (714,366);
+    \fill[emgblau] (690,356) circle (6);                       % LiDAR
+  \end{scope}
+
+  % ---------------------------------------------------------------- arrows
+  \draw[pfeil, intention] (599,239) -- (644,239);
+  % wheelchair -> laser scan (orthogonal: down, left, up)
+  \node[dunkelgrau, font=\Large] [anchor=base] at (777,488) {wheelchair};
+  \draw[pfeil, line join=miter] (777,497) -- (777,540) -- (210,540) -- (210,497);
+  % driving intention: constant-curvature arc (as a DWA trajectory), bending away from the obstacle
+  \draw[pfeil, intention, line width=2.4pt] (777,343) arc[start angle=180, end angle=232, radius=190];
+\end{tikzpicture}
+\end{document}
