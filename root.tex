@@ -2,14 +2,15 @@
 %2345678901234567890123456789012345678901234567890123456789012345678901234567890
 %        1         2         3         4         5         6         7         8
 
-\documentclass[letterpaper, 10 pt, conference]{ieeeconf}  % Comment this line out if you need a4paper
+%\documentclass[letterpaper, 10 pt, conference]{ieeeconf}  % Comment this line out if you need a4paper
+\documentclass[conference]{IEEEtran}  % EMBC: generic IEEE conference template (06/2024)
 
 %\documentclass[a4paper, 10pt, conference]{ieeeconf}      % Use this line for a4 paper
 
 \IEEEoverridecommandlockouts                              % This command is only needed if 
                                                           % you want to use the \thanks command
 
-\overrideIEEEmargins                                      % Needed to meet printer requirements.
+%\overrideIEEEmargins                                      % Needed to meet printer requirements.
 
 %In case you encounter the following error:
 %Error 1010 The PDF file may be corrupt (unable to open PDF file) OR
@@ -31,8 +32,9 @@
 %\usepackage{amssymb}  % assumes amsmath package installed
 \usepackage{lipsum}
 \usepackage{siunitx}
-\usepackage{caption}
-\usepackage{subcaption}
+\sisetup{mode = text, reset-text-family = false, reset-text-series = false}  % numbers and units in Times, bold in the abstract
+%\usepackage{caption}     % conflicts with IEEEtran (use [caption=false]{subfig} for subfigures)
+%\usepackage{subcaption}
 %\usepackage[style=numeric-comp]{biblatex}
 \usepackage{cite}
 \usepackage[hidelinks]{hyperref}
@@ -47,15 +49,21 @@
 \usepackage{algorithm}
 \usepackage{algpseudocode}
 
-\title{\LARGE \bf
-%DRL-SFM: Socially Compliant Robot Motion Planning combining Deep Reinforcement Learning with Social Forces and Costmaps
+%\title{\LARGE \bf
+\title{
 
-DRL-SFM: A Deep Reinforcement Learning Framework for Socially Compliant Navigation Using Social Forces and Costmaps
+LiMGNet: Fusing Lower-Limb EMG and LiDAR for Wheelchair Intention Estimation
 }
 
-\author{Matthias Kalenberg$^{1}$, Kilian Probst$^{1}$, Andreas Gründer$^{1}$, Jonas Walter$^{1}$ and Jörg Franke$^{1}$% <-this % stops a space
-\thanks{$^{1}$M. Kalenberg, K. Probst, A. Gründer, J. Walter and J. Franke are with the
-Institute for Factory Automation and Production Systems, Friedrich-Alexander-Universität Erlangen-Nürnberg (FAU), {\tt\small matthias.kalenberg@faps.fau.de}}%
+\author{Matthias Kalenberg\textsuperscript{1}, Svenja Klamt\textsuperscript{1}, Amin Olamazadeh\textsuperscript{2}, Jonas Walter\textsuperscript{1}, Sina Martin\textsuperscript{1},\\
+Alessandro Del Vecchio\textsuperscript{2}, Jörg Franke\textsuperscript{1}, and Jens Fürst\textsuperscript{1}% <-this % stops a space
+\thanks{\textsuperscript{1}M. Kalenberg, S. Klamt, J. Walter, S. Martin, J. Franke, and J. Fürst are with the
+Institute for Factory Automation and Production Systems, Friedrich-Alexander-Universität Erlangen-Nürnberg (FAU),
+{\tt\small matthias.kalenberg@faps.fau.de}}%
+\thanks{\textsuperscript{2}A. Olamazadeh and A. Del Vecchio are with
+Neuromuscular Physiology and Neural Interfacing,
+Friedrich-Alexander-Universität Erlangen-Nürnberg (FAU),
+{\tt\small amin.olamazadeh@fau.de}}%
 }
 
 % \author{author one$^{1}$, author two$^{1}$, author three$^{1}$ and author four$^{1}$% <-this % stops a space
@@ -83,9 +91,7 @@ Institute for Factory Automation and Production Systems, Friedrich-Alexander-Uni
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{abstract}
-Autonomous person navigation systems (PNS) are gaining prominence in the healthcare and consumer sector, driven by demographic shifts. Social navigation for mobile robots is a well-studied topic in robotics, but integrating human comfort factors into common navigation stacks is still challenging. Further, people navigation must consider the comfort of passengers and other people in the environment. Current social navigation approaches for mobile robots prioritize the needs of people in the surrounding area because they don't take passengers into account.
-
-In this paper, we propose a social navigation layer based on the social force model (SFM) to achieve equal and comfortable navigation for pedestrians and passengers. First, we show that current social navigation layers based on proxemics disadvantage passengers. As a solution, we use the SFM to predict pedestrian movements including the passenger's social forces to adapt proxemics along the predicted trajectories. Furthermore, we show how to integrate our approach into a costmap layer to enable it for various navigation setups. Finally, we demonstrate in simulations and real-world experiments that our layer makes navigation more equal for passengers and pedestrians.
+Many people with limited fine motor control cannot reliably steer a powered wheelchair with a joystick. Lower-limb surface electromyography (EMG) offers a hands-free alternative, but misclassified commands can steer the wheelchair toward obstacles. Existing shared navigation systems use environment sensors only after the intention of the user has been decoded, to execute the command without collision, and therefore cannot correct the intention itself. In this paper, we present LiMGNet, a network that fuses lower-limb EMG and two-dimensional light detection and ranging (LiDAR) data in a single learned model to estimate the intended driving direction. A person-specific EMG branch maps the decision of a support vector machine (SVM) to a distribution over driving directions, a LiDAR branch compresses two time-shifted scans into a feature vector, and a pretrained fusion head combines both into one decision. Only the EMG branch is adapted to a new user, so LiMGNet requires no map and extends the calibration by less than two minutes. In a study with seven participants who steered a simulated intelligent wheelchair with their real muscle activity, LiMGNet reduced the median driving time by \SI{8.8}{\percent} in a known and by \SI{6.4}{\percent} in an unknown environment compared to the EMG-only SVM, and collisions decreased from seven to three in 42 runs each. All participants rated usability, control, safety, and reliability higher with LiMGNet and preferred it in 35 of 42 rounds. These results indicate that including the environment in intention estimation corrects EMG misclassifications before they become driving commands.
 %\todo{No Passenger Comfort?}
 
 \end{abstract}
@@ -94,17 +100,8 @@ In this paper, we propose a social navigation layer based on the social force mo
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{INTRODUCTION}
 % The first paragraph places the work in the broadest possible context, serving to convince the readers that you are working in an interesting and important area.
-\lipsum[1]
+An estimated 80 million people worldwide depend on a wheelchair for their mobility~\cite{who2023}. Powered wheelchairs restore independent mobility for people who lack the strength or coordination to propel a manual wheelchair, but they are usually controlled with a joystick that requires precise and continuous hand movements. In a clinical survey, Fehr et al.~\cite{fehr2000} report that on average \SI{40}{\percent} of the powered wheelchair users treated by the surveyed clinicians have difficulties with steering tasks. Alternative interfaces such as head controls, brain-computer interfaces, or electromyography (EMG) can give these people access to independent mobility~\cite{leaman2017, phinyomark2011}.
 
-
-To the best of our knowledge, LiMGNet is the first approach that fuses lower-limb surface EMG with 2D LiDAR features in a single learned model at the level of user intention estimation for wheelchair navigation
-
-% The second paragraph describes the specific topic addressed in your paper; it should convince the reader that you have identified an important, open question in the broader subject area.
-\lipsum[1] 
-
-% The third paragraph (or the end of the second) describes exactly what was done in your paper.
-In this paper, .... 
-\lipsum[1] 
 \begin{figure}
     \begin{center}
         \includegraphics[width=0.48\textwidth]{figures/titelbild_tikz.pdf} % source: figures/titelbild_tikz.tex
@@ -113,21 +110,41 @@ In this paper, ....
     \end{center}
 \end{figure}
 
+% The second paragraph describes the specific topic addressed in your paper; it should convince the reader that you have identified an important, open question in the broader subject area.
+Among these alternative interfaces, lower-limb surface EMG keeps the hands and the field of view free, for example to carry objects or to open doors while driving. Heald et al.~\cite{heald2017} detected volitional muscle activity in 16 of 24 people whose legs were classified as completely paralyzed after spinal cord injury. However, EMG signals vary between persons and sessions and are prone to interference, so that individual commands are misclassified~\cite{kalenberg2026}. On a wheelchair, a single misclassified command can lead to a collision.
+
+Shared navigation addresses this uncertainty by leaving the user in control while the intelligent wheelchair (IW) intervenes only where necessary~\cite{leaman2017}. Kalenberg et al.~\cite{kalenberg2026} show that such a framework makes lower-limb EMG control of an IW faster and safer. In this framework, however, the environment data only determine how the IW executes a decoded command without collision, not which command the user intended. A misclassified intention is therefore executed safely, but in the wrong direction. Yet the environment carries cues about the intention, especially when the EMG classifier is uncertain between several directions. In front of a wall, a turn is more likely than driving straight ahead, and in a narrow corridor, driving along the corridor is more likely than turning toward its side. Previous work fuses a biosignal with laser data at the intention level only through hand-crafted probabilistic rules, either with electroencephalography (EEG) on a wheelchair~\cite{vanacker2007} or with EMG and single-beam laser ranging in lower-limb prostheses~\cite{liu2016}.
+
+% The third paragraph (or the end of the second) describes exactly what was done in your paper.
+In this paper, we present LiMGNet, a network that fuses lower-limb EMG and two-dimensional light detection and ranging (LiDAR) data in a single learned model to estimate the intended driving direction (Fig.~\ref{abb:IntRoll}). LiMGNet treats the EMG as an uncertain cue to the intention, which the LiDAR data complement. A person-specific EMG branch and a LiDAR branch feed a pretrained fusion head, so that adapting LiMGNet to a new user requires only the calibration recording of an EMG-only control. To the best of our knowledge, LiMGNet is the first approach that fuses lower-limb surface EMG with 2D LiDAR features in a single learned model at the level of user intention estimation for wheelchair navigation. We hypothesize that this fusion corrects EMG misclassifications in difficult navigation situations, resulting in shorter driving times and fewer collisions than an EMG-only model.
 
 % What was done in this paper?
-The main contributions of this paper are: 
+The main contributions of this paper are:
 \begin{itemize}
-    \item A novel approach ...,
-    \item An implementation ...  \footnote{We plan to publish the code at our institutes GitHub page},
-    \item Benchmarking in simulated real-world experiments.
+    \item LiMGNet, a network that fuses lower-limb EMG and 2D LiDAR data at the intention level and combines a person-specific EMG branch with a pretrained fusion head, so that a new user requires no map and less than two minutes of additional calibration,
+    \item An implementation in the Robot Operating System~2 (ROS~2) with the same interface as an EMG-only model, so that both models can be exchanged without changing the remaining data flow\footnote{We plan to publish the code at our institute's GitHub page.},
+    \item A user study with seven participants who steered a simulated IW with their real muscle activity, in which LiMGNet reduced the median driving time by up to \SI{8.8}{\percent} and the number of collisions from seven to three compared to an EMG-only model.
 \end{itemize}
 
 \section{RELATED WORK}
 
-\lipsum[1-3]
+Most shared navigation systems for IWs use the environment to execute the user command safely rather than to interpret it. Ezeh et al.~\cite{ezeh2017} place a subgoal \SI{1}{\meter} ahead in the commanded direction and plan toward it with the dynamic window approach (DWA). For a sip-and-puff switch that can indicate only eight directions, this assistance reduced the mean number of collisions in simulation from 29.0 to 5.4. Kalenberg et al.~\cite{kalenberg2026} likewise project the current command to a subgoal and plan a collision-free path to it with the DWA, without a map. In these systems, however, a misclassified command results in a wrong subgoal, which the IW then reaches safely.
+
+EMG-controlled wheelchairs and mobile robots with environment sensors follow the same pattern and couple EMG and range sensing only through separate modules. A review by Phinyomark et al.~\cite{phinyomark2011} recommends support vector machines (SVMs) on time-domain features for EMG-based wheelchair control. Tamura et al.~\cite{tamura2012} classify facial EMG into six commands with a rule table and use a laser range scanner only to slow down and stop the wheelchair in front of obstacles, leaving the EMG command unchanged. Kong et al.~\cite{kong2020} control an omnidirectional mobile robot with forearm EMG and switch to autonomous obstacle avoidance based on a laser costmap when an obstacle comes closer than a minimum distance. Kalenberg et al.~\cite{kalenberg2026} classify the lower-limb EMG of a 32-electrode array around the lower leg and pass the decoded command to the DWA-based framework described above.
+
+Intention estimation treats the user command as uncertain evidence and lets the environment co-determine which intention is assumed. Poon et al.~\cite{poon2019} learn a probabilistic intention model from expert demonstrations with joystick input and planar laser scans, which predicts short-term goals without an a priori map. Estévez Casado et al.~\cite{casado2026} condition a diffusion model on LiDAR occupancy data, gaze, head pose, semantic context, and joystick commands to forecast several plausible future trajectories. Assistance policies learned from demonstration also fuse the user command with laser data. Kucukyilmaz and Demiris~\cite{kucukyilmaz2018} regulate the level of assistance with a Gaussian process based on the joystick actions of the user and the state of the environment, and Schettino et al.~\cite{schettino2025} train a neural network on laser scans and the velocity commands of the driver to reproduce the commands of a human assistant in simulation. For biosignals, Vanacker et al.~\cite{vanacker2007} multiply the class probabilities of an EEG classifier with a distribution derived from openings detected by a laser scanner, and Liu et al.~\cite{liu2016} insert terrain information from a laser distance meter as an a priori probability into the EMG-based locomotion mode recognition of a lower-limb prosthesis. Both fusion rules are hand-crafted, and Vanacker et al.~\cite{vanacker2007} report that their fixed rule also filtered out an intended U-turn in a corridor.
+
+In summary, existing approaches leave three limitations. First, EMG-controlled wheelchairs and mobile robots use environment sensors only downstream of the decoded command, in a planner, a mode switch, or a safety layer, so that a misclassified command cannot be corrected. Second, learned models that fuse the user command with laser or LiDAR data rely on joystick, gaze, or head input and have not been applied to EMG. Third, intention-level fusion of a biosignal with laser data relies on hand-crafted rules that cannot adapt to situations outside their assumptions. LiMGNet addresses these limitations by learning the fusion of lower-limb EMG and 2D LiDAR data at the intention level.
 
 % Methodology - Every detail necessary to reproduce our work
 \section{SOCIAL FORCE-BASED DRL}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{figures/limgnet_architecture_tikz.pdf} % source: figures/limgnet_architecture_tikz.tex
+    \caption{Architecture of LiMGNet. An EMG branch and a LiDAR branch feed a fusion head that decides on the intended driving direction before the command is issued. The EMG branch classifies time-domain features of the lower-leg EMG with a support vector machine (SVM) and maps its intention vector $\mathbf{u}$ through a base network to a distribution over nine classes. Both are retrained for each user. The LiDAR branch compresses the minimum and mean distances of $2\times36$ sectors of the current and a previous scan into 16 features. The fusion head concatenates both inputs and outputs nine logits. If the base network selects rest, its logits bypass the head (rest guard), so that the environment never overrides a detected stop. FC: fully connected layer with its number of neurons.}
+    \label{fig:architecture}
+\end{figure*}
 
 \lipsum[1]
 
@@ -188,7 +205,7 @@ To the best of our knowledge, LiMGNet is the first approach that fuses lower-lim
 % Future work
 \lipsum[1]
 
-\addtolength{\textheight}{-8cm}
+%\addtolength{\textheight}{-8cm}   % ieeeconf column balancing, not needed with IEEEtran
 %\addtolength{\textheight}{-12cm}   % This command serves to balance the column lengths
                                   % on the last page of the document manually. It shortens
                                   % the textheight of the last page by a suitable amount.

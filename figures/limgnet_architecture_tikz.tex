@@ -1,0 +1,126 @@
+% LiMGNet architecture (method figure, full text width, figure*).
+% Style follows the DRL-SFM architecture figure, colors follow Fig. 1 (titelbild_tikz.tex).
+% Content: BA S. Klamt (2026), Sec. 4.2 (EMG branch, LiDAR branch, fusion) and Sec. 4.1.1 (controller).
+% Compile standalone (pdflatex limgnet_architecture_tikz.tex) -> limgnet_architecture_tikz.pdf
+% Drawn at final size (18.1 cm = IEEEtran \textwidth), so all text is set at 8 pt.
+\documentclass[tikz,border=0pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}  % Times, as in the paper
+\usetikzlibrary{arrows.meta, calc, positioning}
+
+\definecolor{fapsgruen}{RGB}{151,193,57}
+\definecolor{emgblau}{RGB}{42,94,142}
+\definecolor{dunkelgrau}{RGB}{89,89,89}
+\definecolor{wandgrau}{RGB}{217,217,217}
+\definecolor{strahl}{RGB}{190,215,130}
+\definecolor{intention}{RGB}{230,130,30}
+
+\begin{document}
+\footnotesize
+\begin{tikzpicture}[
+    >={Latex[length=4pt,width=3pt]},
+    pfeil/.style={->, draw=dunkelgrau, line width=0.6pt},
+    % vertical layer box (rotated label), as in the DRL-SFM figure
+    layer/.style={draw=none, minimum width=0.46cm, minimum height=1.5cm, inner sep=1pt,
+                  text=black, font=\footnotesize},
+    emgl/.style={layer, fill=emgblau!22},
+    lidl/.style={layer, fill=fapsgruen!35},
+    fusl/.style={layer, fill=black!15},
+    % horizontal process box
+    box/.style={draw=none, fill=#1, align=center, inner sep=2pt, minimum height=0.8cm,
+                font=\footnotesize},
+    box/.default={black!10},
+    zone/.style={draw=none, fill=#1},
+    frame/.style={draw=#1, dashed, line width=0.6pt, rounded corners=1pt},
+    lab/.style={font=\footnotesize\itshape, text=dunkelgrau},
+    ztitle/.style={font=\footnotesize\bfseries, anchor=north west, inner sep=2pt},
+  ]
+
+  % ------------------------------------------------------------------ zones
+  \path[use as bounding box] (0,0) rectangle (18.1,5.3);
+  \fill[zone=black!4]   (0,0)    rectangle (4.55,5.3);
+  \fill[zone=black!1.5] (4.65,0) rectangle (18.1,5.3);
+  \node[ztitle] at (0,5.3)    {Input};
+  \node[ztitle] at (4.65,5.3) {LiMGNet};
+
+  % ------------------------------------------------------------------ input: EMG row (y = 3.55)
+  \node[box=emgblau!22, minimum width=1.25cm] (emgin) at (0.85,3.55) {Lower-leg\\EMG, 32 ch.};
+  % EMG trace pictogram
+  \begin{scope}[shift={(1.78,3.55)}]
+    \pgfmathsetseed{7}
+    \foreach \yy in {0.22,0,-0.22}{
+      \draw[emgblau, line width=0.35pt] plot[domain=0:0.62, samples=40]
+        (\x,{\yy + 0.09*rand*exp(-((\x-0.31)^2)/0.02)});
+    }
+  \end{scope}
+  \node[box=emgblau!22, minimum width=1.35cm] (feat) at (3.6,3.55) {WL, ZC, MAV\\180\,ms window};
+  \draw[pfeil] (emgin.east) -- (1.74,3.55);
+  \draw[pfeil] (2.44,3.55) -- (feat.west);
+
+  % ------------------------------------------------------------------ input: LiDAR row (y = 1.05)
+  \node[box=fapsgruen!35, minimum width=1.25cm] (lidin) at (0.85,1.05) {2D LiDAR\\360 rays};
+  % sector pictogram: 2 x 36 sectors (drawn coarse), min (dot) and mean (arc)
+  \begin{scope}[shift={(2.1,0.72)}]
+    \foreach \a in {0,15,...,180}{
+      \draw[strahl, line width=0.35pt] (0,0) -- (\a:0.62);
+    }
+    \draw[fapsgruen!80!black, line width=0.4pt] (0:0.62) arc[start angle=0, end angle=180, radius=0.62];
+    \fill[fapsgruen!60] (0,0) -- (60:0.62) arc[start angle=60, end angle=75, radius=0.62] -- cycle;
+    \fill[fapsgruen!80!black] (67.5:0.36) circle (0.035);
+    \draw[fapsgruen!80!black, dashed, line width=0.4pt] (60:0.5) arc[start angle=60, end angle=75, radius=0.5];
+    \fill[dunkelgrau] (0,0) circle (0.045);
+  \end{scope}
+  \node[box=fapsgruen!35, minimum width=1.35cm] (sect) at (3.6,1.05) {$2\times36$ sectors\\min, mean\\scans $t$, $t{-}4$};
+  \draw[pfeil] (lidin.east) -- (1.44,1.05);
+  \draw[pfeil] (2.78,1.05) -- (sect.west);
+
+  % ------------------------------------------------------------------ EMG branch
+  \node[emgl] (svm)  at (5.45,3.55) {\rotatebox{90}{SVM, 6}};
+  \node[emgl] (u)    at (6.35,3.55) {\rotatebox{90}{$\mathbf{u}$, 12}};
+  \node[emgl] (b1)   at (7.25,3.55) {\rotatebox{90}{FC, 64}};
+  \node[emgl] (b2)   at (8.05,3.55) {\rotatebox{90}{FC, 32}};
+  \node[emgl] (b3)   at (8.85,3.55) {\rotatebox{90}{FC, 64}};
+  \node[emgl] (b4)   at (9.65,3.55) {\rotatebox{90}{FC, 9}};
+  \node[emgl] (soft) at (10.45,3.55) {\rotatebox{90}{Softmax, 9}};
+  \draw[pfeil] (feat.east) -- (svm.west);
+  \foreach \s/\t in {svm/u, u/b1, b1/b2, b2/b3, b3/b4, b4/soft}{
+    \draw[pfeil] (\s.east) -- (\t.west);
+  }
+  \draw[frame=emgblau] (5.1,2.68) rectangle (10.8,4.45);
+  \node[lab, anchor=north west, inner sep=1pt] at (5.1,2.66) {EMG branch, retrained per user};
+
+  % ------------------------------------------------------------------ LiDAR branch
+  \node[lidl] (r)  at (7.25,1.05) {\rotatebox{90}{Input, 288}};
+  \node[lidl] (l1) at (8.05,1.05) {\rotatebox{90}{FC, 32}};
+  \node[lidl] (l2) at (8.85,1.05) {\rotatebox{90}{FC, 16}};
+  \draw[pfeil] (sect.east) -- (r.west);
+  \draw[pfeil] (r.east) -- (l1.west);
+  \draw[pfeil] (l1.east) -- (l2.west);
+  \draw[frame=fapsgruen!80!black] (6.9,0.18) rectangle (9.2,1.92);
+  \node[lab, anchor=south west, inner sep=1pt] at (6.9,1.94) {LiDAR branch};
+
+  % ------------------------------------------------------------------ fusion head (y = 2.3)
+  \node[fusl] (cat) at (12.25,2.3) {\rotatebox{90}{Concat, 25}};
+  \node[fusl] (f1)  at (13.1,2.3)  {\rotatebox{90}{FC, 64}};
+  \node[fusl] (f2)  at (13.95,2.3) {\rotatebox{90}{FC, 9}};
+  \draw[pfeil] (soft.east) -| (cat.north);
+  \node[above, inner sep=1pt] at (11.3,3.55) {9};
+  \draw[pfeil] (l2.east) -| (cat.south);
+  \node[above, inner sep=1pt] at (10.6,1.05) {16};
+  \draw[pfeil] (cat.east) -- (f1.west);
+  \draw[pfeil] (f1.east) -- (f2.west);
+  \draw[frame=dunkelgrau] (11.9,1.43) rectangle (14.3,3.17);
+  \node[lab, anchor=south, inner sep=1pt] at (13.1,3.19) {fusion head};
+  % pretrained and frozen: LiDAR branch + fusion head
+  \node[lab, anchor=west, align=left] at (9.55,0.45) {LiDAR branch and fusion head: pretrained, frozen for new users};
+
+  % ------------------------------------------------------------------ rest guard and model output
+  \node[box=intention!30, minimum width=1.2cm] (guard) at (15.55,2.3) {Rest\\guard};
+  \draw[pfeil] (f2.east) -- (guard.west);
+  % base logits bypass the head when the base network selects rest
+  \draw[pfeil] (b4.north) -- (9.65,4.75) -| node[pos=0.25, above, inner sep=1pt] {base logits if rest} (guard.north);
+  \draw[pfeil, draw=intention, line width=1.2pt] (guard.east) -- (17.95,2.3);
+  \node[above, inner sep=2pt] at (17.1,2.3) {$\hat{k}$};
+  \node[lab, anchor=north, align=center] at (17.1,2.15) {9 classes:\\rest and\\8 directions};
+\end{tikzpicture}
+\end{document}

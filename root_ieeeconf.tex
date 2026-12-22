@@ -1,0 +1,260 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%2345678901234567890123456789012345678901234567890123456789012345678901234567890
+%        1         2         3         4         5         6         7         8
+
+\documentclass[letterpaper, 10 pt, conference]{ieeeconf}  % Comment this line out if you need a4paper
+
+%\documentclass[a4paper, 10pt, conference]{ieeeconf}      % Use this line for a4 paper
+
+\IEEEoverridecommandlockouts                              % This command is only needed if 
+                                                          % you want to use the \thanks command
+
+\overrideIEEEmargins                                      % Needed to meet printer requirements.
+
+%In case you encounter the following error:
+%Error 1010 The PDF file may be corrupt (unable to open PDF file) OR
+%Error 1000 An error occurred while parsing a contents stream. Unable to analyze the PDF file.
+%This is a known problem with pdfLaTeX conversion filter. The file cannot be opened with acrobat reader
+%Please use one of the alternatives below to circumvent this error by uncommenting one or the other
+%\pdfobjcompresslevel=0
+%\pdfminorversion=4
+
+% See the \addtolength command later in the file to balance the column lengths
+% on the last page of the document
+
+% The following packages can be found on http:\\www.ctan.org
+\usepackage[pdftex]{graphicx} % for pdf, bitmapped graphics files
+%\usepackage{epsfig} % for postscript graphics files
+%\usepackage{mathptmx} % assumes new font selection scheme installed
+%\usepackage{times} % assumes new font selection scheme installed
+\usepackage{amsmath} % assumes amsmath package installed
+%\usepackage{amssymb}  % assumes amsmath package installed
+\usepackage{lipsum}
+\usepackage{siunitx}
+\usepackage{caption}
+\usepackage{subcaption}
+%\usepackage[style=numeric-comp]{biblatex}
+\usepackage{cite}
+\usepackage[hidelinks]{hyperref}
+\let\labelindent\relax % ieeeconf.cls already defines \labelindent
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{cleveref}
+\usepackage[table,xcdraw]{xcolor}
+%\usepackage[textsize=footnotesize]{todonotes}
+\setlength{\marginparwidth}{1.4cm}
+
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+
+\title{\LARGE \bf
+%DRL-SFM: Socially Compliant Robot Motion Planning combining Deep Reinforcement Learning with Social Forces and Costmaps
+
+DRL-SFM: A Deep Reinforcement Learning Framework for Socially Compliant Navigation Using Social Forces and Costmaps
+}
+
+\author{Matthias Kalenberg$^{1}$, Kilian Probst$^{1}$, Andreas Gründer$^{1}$, Jonas Walter$^{1}$ and Jörg Franke$^{1}$% <-this % stops a space
+\thanks{$^{1}$M. Kalenberg, K. Probst, A. Gründer, J. Walter and J. Franke are with the
+Institute for Factory Automation and Production Systems, Friedrich-Alexander-Universität Erlangen-Nürnberg (FAU), {\tt\small matthias.kalenberg@faps.fau.de}}%
+}
+
+% \author{author one$^{1}$, author two$^{1}$, author three$^{1}$ and author four$^{1}$% <-this % stops a space
+% \thanks{$^{1}$dummy place holder}%
+% }
+
+
+% \author{Matthias Kalenberg$^{1}$, Michael Heine$^{1}$ and Jörg Franke$^{1}$}% <-this % stops a space
+% \thanks{$^{1}$M. Kalenberg, M. Heine and J. Franke with the
+% Institute for Factory Automation and Production Systems, Friedrich-
+% Alexander-Universität Erlangen-Nürnberg (FAU), {\tt\small matthias.kalenberg@faps.fau.de}}%
+
+
+% color_person = (0.8500, 0.3250, 0.0980)
+% color_robot = (0, 0.4470, 0.7410)
+
+
+\begin{document}
+
+
+\maketitle
+\thispagestyle{empty}
+\pagestyle{empty}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{abstract}
+Autonomous person navigation systems (PNS) are gaining prominence in the healthcare and consumer sector, driven by demographic shifts. Social navigation for mobile robots is a well-studied topic in robotics, but integrating human comfort factors into common navigation stacks is still challenging. Further, people navigation must consider the comfort of passengers and other people in the environment. Current social navigation approaches for mobile robots prioritize the needs of people in the surrounding area because they don't take passengers into account.
+
+In this paper, we propose a social navigation layer based on the social force model (SFM) to achieve equal and comfortable navigation for pedestrians and passengers. First, we show that current social navigation layers based on proxemics disadvantage passengers. As a solution, we use the SFM to predict pedestrian movements including the passenger's social forces to adapt proxemics along the predicted trajectories. Furthermore, we show how to integrate our approach into a costmap layer to enable it for various navigation setups. Finally, we demonstrate in simulations and real-world experiments that our layer makes navigation more equal for passengers and pedestrians.
+%\todo{No Passenger Comfort?}
+
+\end{abstract}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{INTRODUCTION}
+% The first paragraph places the work in the broadest possible context, serving to convince the readers that you are working in an interesting and important area.
+\lipsum[1]
+
+
+To the best of our knowledge, LiMGNet is the first approach that fuses lower-limb surface EMG with 2D LiDAR features in a single learned model at the level of user intention estimation for wheelchair navigation
+
+% The second paragraph describes the specific topic addressed in your paper; it should convince the reader that you have identified an important, open question in the broader subject area.
+\lipsum[1] 
+
+% The third paragraph (or the end of the second) describes exactly what was done in your paper.
+In this paper, .... 
+\lipsum[1] 
+\begin{figure}
+    \begin{center}
+        \includegraphics[width=0.48\textwidth]{figures/titelbild_tikz.pdf} % source: figures/titelbild_tikz.tex
+        \caption{Fusing EMG and LiDAR data for intention estimation on an intelligent wheelchair. Lower-leg surface electromyography (sEMG, blue) and 2D LiDAR data (green) are fused in a single network, so that the environment corrects the driving intention before the driving command (orange) is issued.}
+        \label{abb:IntRoll}
+    \end{center}
+\end{figure}
+
+
+% What was done in this paper?
+The main contributions of this paper are: 
+\begin{itemize}
+    \item A novel approach ...,
+    \item An implementation ...  \footnote{We plan to publish the code at our institutes GitHub page},
+    \item Benchmarking in simulated real-world experiments.
+\end{itemize}
+
+\section{RELATED WORK}
+
+\lipsum[1-3]
+
+% Methodology - Every detail necessary to reproduce our work
+\section{SOCIAL FORCE-BASED DRL}
+
+\lipsum[1]
+
+To the best of our knowledge, LiMGNet is the first approach that fuses lower-limb surface EMG with 2D LiDAR features in a single learned model at the level of user intention estimation for wheelchair navigation. Prior systems coupled EMG and range sensing only through separate modules, such as rule-based semi-automatic modes [Tamura 2012; Inami 2014], potential-field blending [Hagmann 2019] or a downstream local planner [Kalenberg 2026]. Intention-level fusion of a biosignal with laser data has so far relied on hand-crafted probabilistic rules, either with EEG on a wheelchair [Vanacker 2007] or with EMG and single-beam laser ranging in lower-limb prostheses [Liu 2016].
+
+\subsection{Subsection 1}
+\label{subsec:Proxemics}
+
+\lipsum[1-2]
+
+\subsection{Subsection 2}
+\label{subsec:SFM}
+
+\lipsum[1-2]
+
+\subsection{Subsection 3}
+\label{subsec:SFMProxemics}
+
+\lipsum[1-2]
+
+%\clearpage
+\section{EXPERIMENTAL SETUP}
+
+% introdction
+\lipsum[1]
+
+\subsection{Simulation in Gazebo}
+\label{subsec:HuNavSim}
+
+\lipsum[1-3]
+
+
+\subsection{Real-World Intelligent Wheelchair}
+\label{subsec:Wheelchair}
+
+\lipsum[1-3]
+
+\section{RESULTS AND EXPERIMENTS}
+
+\lipsum[1]
+
+\subsection{Simulation}
+\label{subsec:EvaSimulation}
+
+\lipsum[1-3]
+
+\subsection{Real-World Experiments}
+\label{subsec:EvaReal}
+
+\lipsum[1-3]
+
+\section{CONCLUSION AND FUTURE WORK}
+
+% Conclusion
+\lipsum[1]
+
+
+% Future work
+\lipsum[1]
+
+\addtolength{\textheight}{-8cm}
+%\addtolength{\textheight}{-12cm}   % This command serves to balance the column lengths
+                                  % on the last page of the document manually. It shortens
+                                  % the textheight of the last page by a suitable amount.
+                                  % This command does not take effect until the next page
+                                  % so it should come on the page before the last. Make
+                                  % sure that you do not shorten the textheight too much.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% \section*{APPENDIX}
+
+% Appendixes should appear before the acknowledgment.
+
+% \section*{ACKNOWLEDGMENT}
+
+% The preferred spelling of the word ÒacknowledgmentÓ in America is without an ÒeÓ after the ÒgÓ. Avoid the stilted expression, ÒOne of us (R. B. G.) thanks . . .Ó  Instead, try ÒR. B. G. thanksÓ. Put sponsor acknowledgments in the unnumbered footnote on the first page.
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% References are important to the reader; therefore, each citation must be complete and correct. If at all possible, references should be commonly available publications.
+
+
+\bibliographystyle{IEEEtran}
+\bibliography{IEEEabrv, bibliography}
+
+
+% \begin{thebibliography}{99}
+
+% \bibitem{c1} G. O. Young, ÒSynthetic structure of industrial plastics (Book style with paper title and editor),Ó 	in Plastics, 2nd ed. vol. 3, J. Peters, Ed.  New York: McGraw-Hill, 1964, pp. 1564.
+% \bibitem{c2} W.-K. Chen, Linear Networks and Systems (Book style).	Belmont, CA: Wadsworth, 1993, pp. 123135.
+% \bibitem{c3} H. Poor, An Introduction to Signal Detection and Estimation.   New York: Springer-Verlag, 1985, ch. 4.
+% \bibitem{c4} B. Smith, ÒAn approach to graphs of linear forms (Unpublished work style),Ó unpublished.
+% \bibitem{c5} E. H. Miller, ÒA note on reflector arrays (Periodical styleÑAccepted for publication),Ó IEEE Trans. Antennas Propagat., to be publised.
+% \bibitem{c6} J. Wang, ÒFundamentals of erbium-doped fiber amplifiers arrays (Periodical styleÑSubmitted for publication),Ó IEEE J. Quantum Electron., submitted for publication.
+% \bibitem{c7} C. J. Kaufman, Rocky Mountain Research Lab., Boulder, CO, private communication, May 1995.
+
+% \bibitem{c9} M. Young, The Techincal Writers Handbook.  Mill Valley, CA: University Science, 1989.
+% \bibitem{c10} J. U. Duncombe, Infrared navigationPart I: An assessment of feasibility (Periodical style), IEEE Trans. Electron Devices, vol. ED-11, pp. 339, Jan. 1959.
+% \bibitem{c11} S. Chen, B. Mulgrew, and P. M. Grant, A clustering technique for digital communications channel equalization using radial basis function networks,IEEE Trans. Neural Networks, vol. 4, pp. 57578, July 1993.
+% \bibitem{c12} R. W. Lucky, Automatic equalization for digital communication,Bell Syst. Tech. J., vol. 44, no. 4, pp. 547588, Apr. 1965.
+% \bibitem{c13} S. P. Bingulac, On the compatibility of adaptive controllers (Published Conference Proceedings style),in Proc. 4th Annu. Allerton Conf. Circuits and Systems Theory, New York, 1994, pp. 816.
+% \bibitem{c14} G. R. Faulhaber, ÒDesign of service systems with priority reservation,Ó in Conf. Rec. 1995 IEEE Int. Conf. Communications, pp. 38.
+% \bibitem{c15} W. D. Doyle,Magnetization reversal in films with biaxial anisotropy, in 1987 Proc. INTERMAG Conf., pp. 2.2-12.2-6.
+% \bibitem{c16} G. W. Juette and L. E. Zeffanella, Radio noise currents n short sections on bundle conductors (Presented Conference Paper style), presented at the IEEE Summer power Meeting, Dallas, TX, June 2227, 1990, Paper 90 SM 690-0 PWRS.
+% \bibitem{c17} J. G. Kreifeldt, An analysis of surface-detected EMG as an amplitude-modulated noise, presented at the 1989 Int. Conf. Medicine and Biological Engineering, Chicago, IL.
+% \bibitem{c18} J. Williams, Narrow-band analyzer (Thesis or Dissertation style), Ph.D. dissertation, Dept. Elect. Eng., Harvard Univ., Cambridge, MA, 1993. 
+% \bibitem{c19} N. Kawasaki, Parametric study of thermal and chemical nonequilibrium nozzle flow, M.S. thesis, Dept. Electron. Eng., Osaka Univ., Osaka, Japan, 1993.
+% \bibitem{c20} J. P. Wilkinson, Nonlinear resonant circuit devices (Patent style), U.S. Patent 3 624 12, July 16, 1990. 
+
+
+
+
+
+
+% \end{thebibliography}
+
+
+
+
+\end{document}
