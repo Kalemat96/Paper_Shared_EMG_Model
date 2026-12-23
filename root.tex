@@ -91,7 +91,7 @@ Friedrich-Alexander-Universität Erlangen-Nürnberg (FAU),
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{abstract}
-Joystick control of powered wheelchairs is inaccessible to users with impaired upper-limb function and occupies the hands of others. Lower-limb surface electromyography (EMG) offers a hands-free alternative, but weak or limited signals cause misclassified commands that can lead to collisions. Existing shared navigation systems consider the environment only after classifying the user's intention, so they can prevent collisions but cannot correct the intention itself. In this paper, we present LiMGNet, a network that fuses lower-limb EMG and two-dimensional light detection and ranging (LiDAR) data in a single learned model to estimate the intended driving direction. A person-specific EMG branch and a LiDAR branch feed a pretrained fusion head, without a map and with less than two minutes of additional calibration. In a study with seven participants who steered a simulated intelligent wheelchair, LiMGNet reduced the median driving time by \SI{8.8}{\percent} in a known and by \SI{6.4}{\percent} in an unknown environment compared to an EMG-only and decrea. All participants rated usability, control, safety, and reliability higher with LiMGNet and preferred it in 35 of 42 rounds. These results indicate that including the environment in intention estimation corrects EMG misclassifications before they become driving commands.
+Joystick control of powered wheelchairs is inaccessible to users with impaired upper-limb function and occupies the hands of others. Lower-limb surface electromyography (EMG) offers a hands-free alternative, but weak or limited signals cause misclassified commands that can lead to collisions. Existing shared navigation systems consider the environment only after classifying the user's intention, so they can prevent collisions but cannot correct the intention itself. In this paper, we present LiMGNet, a network that fuses lower-limb EMG and two-dimensional light detection and ranging (LiDAR) data in a single learned model to estimate the intended driving direction. A person-specific EMG branch and a LiDAR branch feed a pretrained fusion head, without a map and with less than two minutes of additional calibration. In a study with seven participants who steered a simulated intelligent wheelchair, LiMGNet reduced the median driving time by \SI{8.8}{\percent} in a known and by \SI{6.4}{\percent} in an unknown environment compared to an EMG-only model and decreased the number of collisions from seven to three in 42 runs each. All participants rated usability, control, safety, and reliability higher with LiMGNet and preferred it in 35 of 42 rounds. These results indicate that including the environment in intention estimation corrects EMG misclassifications before they become driving commands.
 
 
 \end{abstract}
@@ -112,6 +112,13 @@ An estimated 80 million people worldwide depend on a wheelchair for their mobili
         \label{abb:IntRoll}
     \end{center}
 \end{figure}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{figures/limgnet_architecture_tikz.pdf} % source: figures/limgnet_architecture_tikz.tex
+    \caption{Architecture of LiMGNet. An EMG branch and a LiDAR branch feed a fusion head that decides on the intended driving direction before the command is issued. The EMG branch classifies time-domain features of the lower-leg EMG with a support vector machine (SVM) and maps its intention vector $\mathbf{u}$ through a base network to a distribution over nine classes. Both are retrained for each user. The LiDAR branch compresses the minimum and mean distances of $2\times36$ sectors of the current and a previous scan into 16 features. The fusion head concatenates both inputs and outputs nine logits. If the base network selects rest, its logits bypass the head (rest guard), so that the environment never overrides a detected stop. FC: fully connected layer with its number of neurons.}
+    \label{fig:architecture}
+\end{figure*}
 
 % The second paragraph describes the specific topic addressed in your paper; it should convince the reader that you have identified an important, open question in the broader subject area.
 Among these alternative interfaces, lower-limb surface EMG keeps the hands and the field of view free, for example to carry objects or to open doors while driving. Heald et al.~\cite{heald2017} detected volitional muscle activity in 16 of 24 people whose legs were classified as completely paralyzed after spinal cord injury. However, EMG signals vary between persons and sessions and are prone to interference, so that individual commands are misclassified~\cite{kalenberg2026}. In a wheelchair, a single misclassified command can lead to a collision.
@@ -148,33 +155,81 @@ Intention estimation treats the user command as uncertain evidence and lets the 
 In summary, existing approaches leave three limitations. First, EMG-controlled wheelchairs and mobile robots use environment sensors only downstream of the decoded command, in a planner, a mode switch, or a safety layer, so that a misclassified command cannot be corrected. Second, learned models that fuse the user command with laser or LiDAR data rely on joystick, gaze, or head input and have not been applied to EMG. Third, intention-level fusion of a biosignal with laser data relies on hand-crafted rules that cannot adapt to situations outside their assumptions. LiMGNet addresses these limitations by learning the fusion of lower-limb EMG and 2D LiDAR data at the intention level.
 
 % Methodology - Every detail necessary to reproduce our work
-\section{SOCIAL FORCE-BASED DRL}
+\section{LIMGNET}
+\label{sec:limgnet}
 
-\begin{figure*}[t]
+
+% Key message: LiMGNet estimates one of nine classes from EMG and LiDAR; the section has five parts.
+This section details LiMGNet, which estimates the intended driving direction of the user from lower-leg EMG and 2D LiDAR data (Fig.~\ref{fig:architecture}). LiMGNet distinguishes nine classes: rest, which stops the IW, and eight driving directions, namely forward, backward, turning left and right on the spot, and four diagonal directions. Since the calibration protocol contains no backward movements, training data exist only for rest and the five forward and sideward classes, and the three backward classes remain in the output space for a later extension. We first describe (1)~the EMG branch and (2)~the LiDAR branch, then (3)~the fusion head with the rest guard, (4)~the pretraining and the calibration for a new user, and finally (5)~the integration into the wheelchair control.
+
+%To the best of our knowledge, LiMGNet is the first approach that fuses lower-limb surface EMG with 2D LiDAR features in a single learned model at the level of user intention estimation for wheelchair navigation. Prior systems coupled EMG and range sensing only through separate modules, such as rule-based semi-automatic modes [Tamura 2012; Inami 2014], potential-field blending [Hagmann 2019] or a downstream local planner [Kalenberg 2026]. Intention-level fusion of a biosignal with laser data has so far relied on hand-crafted probabilistic rules, either with EEG on a wheelchair [Vanacker 2007] or with EMG and single-beam laser ranging in lower-limb prostheses [Liu 2016].
+
+\subsection{EMG Branch}
+\label{subsec:emg_branch}
+
+% Key message: A person-specific SVM and base network turn lower-leg EMG into logits that also carry the uncertainty of the SVM.
+The EMG branch maps the raw lower-leg EMG to logits over the nine classes in three steps: feature extraction, an SVM, and a base network. A cuff with 32 electrodes in two rings of 16 records the EMG around the lower leg at \SI{2}{\kilo\hertz} and delivers frames of 18 samples every \SI{9}{\milli\second}. A second-order band-pass filter from \SIrange{20}{500}{\hertz} and notch filters at \SI{50}{\hertz} and its harmonics up to \SI{250}{\hertz} condition the signal, and channels with poor skin contact are excluded. For each frame, the waveform length (WL), the number of zero crossings (ZC), and the mean absolute value (MAV) of every channel are computed over a sliding window of 360 samples (\SI{180}{\milli\second}) and z-normalized. Following Phinyomark et al.~\cite{phinyomark2011}, an SVM with a radial basis function kernel ($C=1$, class-weighted) classifies the feature vector $\mathbf{x}$ into rest, forward, left, right, forward-left, and forward-right. Because the SVM is retrained for each user and session, each user chooses the foot movement for each direction, for example plantar or dorsal flexion for forward. From the six decision values $\mathbf{f}(\mathbf{x})$ of the SVM, we form the intention vector
+\begin{equation}
+    c_\mathrm{S} = \arg\max_c f_c(\mathbf{x}), \qquad
+    \mathbf{u} = \bigl[\operatorname{softmax}\bigl(\mathbf{f}(\mathbf{x})\bigr),\, \mathbf{e}_{c_\mathrm{S}}\bigr],
+    \label{eq:intention}
+\end{equation}
+where $c_\mathrm{S}$ is the class selected by the SVM, $\mathbf{e}_{c}$ is the one-hot vector of class $c$, and $[\cdot,\cdot]$ denotes concatenation. The intention vector thus carries both the decision of the SVM and its uncertainty between the classes. A base network $g_\mathrm{B}$ with fully connected layers of 64, 32, and 64 neurons (batch normalization, ReLU, dropout of 0.1 and 0.2, about 5900 parameters) maps $\mathbf{u}$ to nine logits $\mathbf{z}_\mathrm{B} = g_\mathrm{B}(\mathbf{u})$. The base network learns the person-specific confusions of the SVM. It also gives the fusion head an input that does not depend on which foot movement a user assigns to which direction.
+
+\begin{figure}[t]
     \centering
-    \includegraphics[width=\textwidth]{figures/limgnet_architecture_tikz.pdf} % source: figures/limgnet_architecture_tikz.tex
-    \caption{Architecture of LiMGNet. An EMG branch and a LiDAR branch feed a fusion head that decides on the intended driving direction before the command is issued. The EMG branch classifies time-domain features of the lower-leg EMG with a support vector machine (SVM) and maps its intention vector $\mathbf{u}$ through a base network to a distribution over nine classes. Both are retrained for each user. The LiDAR branch compresses the minimum and mean distances of $2\times36$ sectors of the current and a previous scan into 16 features. The fusion head concatenates both inputs and outputs nine logits. If the base network selects rest, its logits bypass the head (rest guard), so that the environment never overrides a detected stop. FC: fully connected layer with its number of neurons.}
-    \label{fig:architecture}
-\end{figure*}
+    \includegraphics{figures/limgnet_environments_tikz.pdf} % source: figures/limgnet_environments_tikz.tex
+    \caption{Simulation environments for data recording and testing. Top views are generated from the Gazebo world files, and the green triangle marks the start pose. The pretraining data comprise 65 recordings with a total of \SI{172}{min} from three persons in the five training environments and an empty plane (\SI{5}{min}). The participants were tested in the narrow corridor, which is part of the training data, and in the rearranged course, which is not.}
+    \label{fig:environments}
+\end{figure}
 
-\lipsum[1]
+\subsection{LiDAR Branch}
+\label{subsec:lidar_branch}
 
-To the best of our knowledge, LiMGNet is the first approach that fuses lower-limb surface EMG with 2D LiDAR features in a single learned model at the level of user intention estimation for wheelchair navigation. Prior systems coupled EMG and range sensing only through separate modules, such as rule-based semi-automatic modes [Tamura 2012; Inami 2014], potential-field blending [Hagmann 2019] or a downstream local planner [Kalenberg 2026]. Intention-level fusion of a biosignal with laser data has so far relied on hand-crafted probabilistic rules, either with EEG on a wheelchair [Vanacker 2007] or with EMG and single-beam laser ranging in lower-limb prostheses [Liu 2016].
+% Key message: Map-free sector features of the current and a previous scan describe the obstacles and the motion relative to them.
+The LiDAR branch compresses the scans of the 2D LiDAR into features that describe the obstacles around the IW, without a map or localization. Each scan of 360 rays is clipped to \SI{10}{\meter}, with missing returns set to \SI{10}{\meter}, and divided by \SI{10}{\meter}. The scan is split into a right and a left half with 36 sectors of \ang{5} each, and the minimum and the mean range of each sector form the sector vector $\mathbf{r}_t$ with 144 values. The minimum describes the closest obstacle, and the mean describes the depth of the free space. To capture the motion of the IW relative to the obstacles, the branch also receives the sector vector $\mathbf{r}_{t-4}$ of the scan recorded four scans earlier, which is \SI{0.8}{\second} at a scan rate of \SI{5}{\hertz}. Each EMG frame is paired with the latest scan if this scan is at most \SI{0.25}{\second} old. A multilayer perceptron $g_\mathrm{L}$ with 32 and 16 neurons (batch normalization, ReLU, dropout of 0.4, about 9900 parameters) maps both sector vectors to 16 LiDAR features $\mathbf{h}_\mathrm{L} = g_\mathrm{L}(\mathbf{r}_t, \mathbf{r}_{t-4})$. We use a perceptron instead of a convolution because the input concatenates separate blocks of minima and means for both halves and both scans, so a convolution kernel would mix values across block boundaries. The small number of parameters also limits the memorization of scenes from the limited training data.
 
-\subsection{Subsection 1}
-\label{subsec:Proxemics}
+\subsection{Fusion Head and Rest Guard}
+\label{subsec:fusion}
 
-\lipsum[1-2]
+% Key message: The fusion head makes a new decision from the EMG certainty and the LiDAR features, and the rest guard prevents the environment from overriding a stop.
+The fusion head $g_\mathrm{F}$ concatenates the softmax distribution of the base logits with the LiDAR features to a vector of 25 values. A layer of 64 neurons (batch normalization, ReLU, dropout of 0.4) maps this vector to nine logits $\mathbf{z}_\mathrm{F}$. Since the distribution tells the head how certain the EMG decision is, the head can rely on the LiDAR features when the EMG branch is uncertain, for example by selecting forward-left instead of forward when a wall lies ahead. The head makes a new decision instead of computing a correction of the EMG decision. Two mechanisms ensure that the environment never overrides a stop of the user. The model keeps the base logits whenever the base network selects rest, and at run time it outputs rest whenever the SVM selects rest:
+\begin{equation}
+\begin{aligned}
+    \mathbf{z}_\mathrm{F} &= g_\mathrm{F}\bigl(\operatorname{softmax}(\mathbf{z}_\mathrm{B}),\, \mathbf{h}_\mathrm{L}\bigr),\\
+    \mathbf{z} &=
+    \begin{cases}
+        \mathbf{z}_\mathrm{B}, & \arg\max_k z_{\mathrm{B},k} = \text{rest},\\
+        \mathbf{z}_\mathrm{F}, & \text{otherwise},
+    \end{cases}\\
+    \hat{k} &=
+    \begin{cases}
+        \text{rest}, & c_\mathrm{S} = \text{rest},\\
+        \arg\max_k z_k, & \text{otherwise},
+    \end{cases}
+\end{aligned}
+\label{eq:fusion}
+\end{equation}
+where $\mathbf{z}$ are the logits of the model and $\hat{k}$ is the selected class.
 
-\subsection{Subsection 2}
-\label{subsec:SFM}
+\subsection{Pretraining and Calibration}
+\label{subsec:training}
 
-\lipsum[1-2]
+% Key message: Training data pair EMG with LiDAR and a teleoperation label; the live mode adds situations that require a correction.
+The training data stem from a simulated IW that a person drives while the EMG is recorded (Fig.~\ref{fig:environments}). Each EMG frame receives the direction class of the latest teleoperation command as label, and frames with backward commands are discarded. The person either imitates a recorded command sequence that drives the IW, steers the IW via teleoperation, or steers it with the EMG-only model while the teleoperation provides the intended direction. This third mode adds situations in which misclassifications have led the IW, for example, close to a wall, so that a correction is needed. The pretraining data comprise eight sessions with 65 recordings and \SI{172}{min} from three persons who did not take part in the user study, of which \SI{82}{min} were recorded with the EMG-only model. We split the data by recording into 50 training and 15 validation recordings (\SI{20.2}{\percent} of the frames).
 
-\subsection{Subsection 3}
-\label{subsec:SFMProxemics}
 
-\lipsum[1-2]
+% Key message: Two-stage pretraining with out-of-fold base logits teaches the head to correct errors on unseen data.
+Pretraining runs in two stages with Adam (learning rate $10^{-3}$, weight decay $10^{-3}$, batch size 128, learning rate halved every 20 epochs) and a class-weighted cross-entropy loss. In stage~1, a base network learns to map the intention vectors, computed with the SVM of the respective session, to the labels. The fusion head, however, has to learn to correct the errors that a base network makes on data it has not seen. In stage~2, we therefore train the LiDAR branch and the fusion head on out-of-fold base logits: for each of the 50 training recordings, a base network trained on the other 49 recordings provides the logits. Mirroring the LiDAR features, base logits, and labels between left and right doubles the training data of stage~2. Both stages stop after at most 100 epochs or after 12 and 20 epochs without improvement on the validation recordings. On these recordings, LiMGNet reaches an accuracy of \SI{79.3}{\percent}, compared to \SI{70.8}{\percent} for the base network and \SI{66.0}{\percent} for the SVM alone.
+
+% Key message: Calibration retrains only the EMG branch, so a new user needs no LiDAR data and less than two minutes of additional time.
+For a new user, only the EMG branch is retrained, and the LiDAR branch and the fusion head stay frozen. The user records a calibration of about \SI{170}{\second}, in which each of the six classes is held repeatedly for \SI{5}{\second}. From this recording, we train the SVM and a new base network, the latter on \SI{5}{\second} segments with about \SI{20}{\percent} for validation. No LiDAR data are required. On a CPU (Intel Core i5-8250U), the SVM takes \SIrange{35}{51}{\second} and the base network \SIrange{77}{111}{\second}, so that the calibration takes \SIrange{1.3}{1.8}{min} longer than for the EMG-only model, which uses the same recording and SVM.
+
+\subsection{Integration into the Wheelchair Control}
+\label{subsec:integration}
+
+% Key message: LiMGNet replaces the EMG-only model without changing the data flow and adds only a few milliseconds of delay.
+LiMGNet runs as a ROS~2 node that selects a class for every EMG frame and publishes it as a 2D direction vector. Since the EMG-only model has the same interface, both models are interchangeable without changing the remaining data flow. A controller quantizes the vector into the eight directions or stop, takes the majority of the last three predictions, and commands \SI{0.3}{\meter\per\second} for forward driving and \SI{0.3}{\radian\per\second} for turns on the spot, with the diagonal classes combining both. If no vector arrives for \SI{0.3}{\second}, the controller stops the IW. No local planner is placed in between, so that differences between the models show directly in the driving behavior. The inference takes a median of \SIrange{4.2}{4.9}{\milli\second} per frame on the CPU. Together with the window of \SI{180}{\milli\second} and the majority vote over \SI{27}{\milli\second}, the median delay from muscle activity to driving command is about \SI{212}{\milli\second}.
 
 %\clearpage
 \section{EXPERIMENTAL SETUP}
@@ -185,27 +240,61 @@ To the best of our knowledge, LiMGNet is the first approach that fuses lower-lim
 \subsection{Simulation in Gazebo}
 \label{subsec:HuNavSim}
 
-\lipsum[1-3]
+\lipsum[2]
 
 
 \subsection{Real-World Intelligent Wheelchair}
 \label{subsec:Wheelchair}
 
-\lipsum[1-3]
+\lipsum[2]
 
 \section{RESULTS AND EXPERIMENTS}
 
 \lipsum[1]
 
+\begin{figure}[t]
+    \centering
+    \includegraphics{figures/limgnet_results_objective_tikz.pdf} % source: figures/limgnet_results_objective_tikz.tex
+    \caption{Driving time and share of driving time closer than \SI{0.4}{m} to an obstacle for P1--P7 with the EMG-only SVM and with LiMGNet. Each dot is the median of the three runs of one participant, and the black line connects the medians over participants. LiMGNet reduces both the median driving time and the time close to obstacles in the known and in the unknown environment.}
+    \label{fig:results_objective}
+\end{figure}
+
+\begin{table}[t]
+    \caption{Subjective ratings of P1--P7 (42 runs per controller, scale 1 to 5, higher is better, mean $\pm$ standard deviation)}
+    \label{tab:subjective}
+    \centering
+    \begin{tabular}{@{}lccc@{}}
+        \toprule
+        Statement & SVM & LiMGNet & Better$^{\mathrm{a}}$ \\
+        \midrule
+        Easy to control          & 3.29 $\pm$ 1.13 & 4.24 $\pm$ 0.85 & 7/7 \\
+        Feeling in control       & 3.21 $\pm$ 1.16 & 4.21 $\pm$ 0.90 & 7/7 \\
+        Not exhausting$^{\mathrm{b}}$        & 3.31 $\pm$ 1.14 & 3.79 $\pm$ 1.22 & 5/7 \\
+        Feeling safe             & 3.33 $\pm$ 1.03 & 4.14 $\pm$ 0.84 & 7/7 \\
+        No unintended action$^{\mathrm{b}}$  & 3.00 $\pm$ 1.36 & 4.17 $\pm$ 0.99 & 7/7 \\
+        \midrule
+        Preferred (rounds)       & 5/42 & 35/42 & \\
+        \bottomrule
+    \end{tabular}\\[2pt]
+    \footnotesize{$^{\mathrm{a}}$Participants with a higher mean rating for LiMGNet. $^{\mathrm{b}}$Negatively worded statement, reverse-coded. In 2 of 42 rounds, the participant preferred neither controller.}
+\end{table}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics{figures/limgnet_paths_g4_tikz.pdf} % source: figures/limgnet_paths_g4_tikz.tex
+    \caption{Paths of three runs each on a corridor-like straight between two elongated obstacles in the rearranged course, for P3 and P6 with the SVM (top) and with LiMGNet (bottom). Gray: obstacles. With LiMGNet, the three paths lie closer together and oscillate less.}
+    \label{fig:paths_g4}
+\end{figure}
+
 \subsection{Simulation}
 \label{subsec:EvaSimulation}
 
-\lipsum[1-3]
+\lipsum[2]
 
 \subsection{Real-World Experiments}
 \label{subsec:EvaReal}
 
-\lipsum[1-3]
+\lipsum[2]
 
 \section{CONCLUSION AND FUTURE WORK}
 
